@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fa">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="page-header">
+        <p class="eyebrow">Team workspace</p>
+        <h1>Project Pulse</h1>
+        <p class="page-intro">A clear view of what the team is building, who’s leading it, and what needs attention.</p>
+      </header>
+
+      <section class="dashboard-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Overview</p>
+            <h2 id="projects-heading">Your projects</h2>
+          </div>
+          <p class="section-note">A snapshot of the team’s latest work</p>
+        </div>
+        <div id="dashboard" class="dashboard" aria-live="polite" aria-busy="true">
+          <p class="dashboard-message" role="status">Loading projects…</p>
+        </div>
+      </section>
+      <footer class="page-footer">Project updates at a glance.</footer>
+    </main>
+    <script>
+      const dashboard = document.querySelector("#dashboard");
+
+      function addText(parent, tagName, className, text) {
+        const element = document.createElement(tagName);
+        if (className) element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      }
+
+      function addDetail(card, label, value, className = "") {
+        const detail = document.createElement("div");
+        detail.className = `project-detail ${className}`.trim();
+        addText(detail, "dt", "detail-label", label);
+        addText(detail, "dd", "detail-value", value);
+        card.append(detail);
+      }
+
+      function renderProject(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("div");
+        heading.className = "project-card-heading";
+        addText(heading, "h3", "project-name", project.name || "Untitled project");
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.append(document.createTextNode("Led by "));
+        const ownerName = document.createElement("span");
+        ownerName.textContent = project.owner || "Unassigned";
+        owner.append(ownerName);
+        heading.append(owner);
+        card.append(heading);
+
+        const details = document.createElement("dl");
+        details.className = "project-details";
+        addDetail(details, "Status", project.status || "Not set", "status-detail");
+        addDetail(details, "Priority", project.priority || "Not set", "priority-detail");
+        addDetail(details, "Recent activity", project.recentActivity || "No recent activity");
+        card.append(details);
+
+        if (project.summary) addText(card, "p", "project-summary", project.summary);
+        return card;
+      }
+
+      function showMessage(message, isError = false) {
+        dashboard.replaceChildren();
+        const notice = addText(
+          dashboard,
+          "p",
+          `dashboard-message${isError ? " dashboard-message-error" : ""}`,
+          message,
+        );
+        notice.setAttribute("role", isError ? "alert" : "status");
+      }
+
+      async function loadProjects() {
+        dashboard.setAttribute("aria-busy", "true");
+        showMessage("Loading projects…");
+
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects list.");
+          }
+
+          if (data.projects.length === 0) {
+            showMessage("No projects yet. Check back when the team adds its first project.");
+            return;
+          }
+
+          const cards = document.createDocumentFragment();
+          data.projects.forEach((project) => {
+            if (project && typeof project === "object") cards.append(renderProject(project));
+          });
+
+          if (cards.childElementCount === 0) {
+            showMessage("No projects are available to display.");
+            return;
+          }
+          dashboard.replaceChildren(cards);
+        } catch {
+          showMessage("Projects couldn’t be loaded. Please try again.", true);
+          const retry = addText(dashboard, "button", "retry-button", "Try again");
+          retry.type = "button";
+          retry.addEventListener("click", loadProjects);
+        } finally {
+          dashboard.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+{
+  "projects": [
+    {
+      "name": "Community Hub",
+      "owner": "Mona Patel",
+      "status": "In progress",
+      "recentActivity": "Contributor onboarding flow reviewed yesterday",
+      "priority": "High",
+      "summary": "Make it easier for new contributors to find a welcoming first task and connect with the community."
+    },
+    {
+      "name": "Docs Refresh",
+      "owner": "Jordan Lee",
+      "status": "Planning",
+      "recentActivity": "Navigation feedback collected this week",
+      "priority": "Medium",
+      "summary": "Improve the documentation structure so key guides are easier to discover and maintain."
+    },
+    {
+      "name": "Release Readiness",
+      "owner": "Avery Chen",
+      "status": "In review",
+      "recentActivity": "Release checklist updated on Monday",
+      "priority": "High",
+      "summary": "Coordinate final checks and release notes for the upcoming team milestone."
+    },
+    {
+      "name": "Design System",
+      "owner": "Sam Rivera",
+      "status": "Active",
+      "recentActivity": "Button and form patterns added to the component library",
+      "priority": "Low",
+      "summary": "Build reusable interface patterns that help product teams ship a consistent experience."
+    },
+    {
+      "name": "Feedback Loop",
+      "owner": "Taylor Brooks",
+      "status": "In progress",
+      "recentActivity": "Monthly contributor survey is ready for a team review",
+      "priority": "Medium",
+      "summary": "Create a lightweight process for gathering feedback and sharing what changed as a result."
+    }
+  ]
+}
